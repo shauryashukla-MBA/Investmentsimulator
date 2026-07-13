@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capital Quest: Investment Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Netflix Style Backdrop / Background Glows -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="logo-accent">CAPITAL</span> QUEST
+    </div>
+    <div class="header-actions">
+      <button id="how-to-use-btn" class="btn btn-secondary" aria-label="Open instructions guide">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+          <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.01.388-1.01.94"/>
+        </svg>
+        How to Use
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="app-container">
+    
+    <!-- Screen 1: Intro / Prologue Screen -->
+    <section id="screen-intro" class="game-screen active">
+      <div class="story-card">
+        <div class="story-badge">PROLOGUE: THE OPENING BELL</div>
+        <h1 class="story-title">Your $10,000 Opportunity</h1>
+        <p class="story-text">
+          You stand in a high-rise office overlooking the financial district. The air is tense. Your analyst hands you a tablet: 
+          <strong>"We've cleared ■10,000 in liquid capital. The market is highly reactive. How are we allocating this, chief?"</strong>
+        </p>
+        <p class="story-text-sub">
+          Diversify your holdings. Higher risk assets offer massive yields but can crash instantly. Safe assets will buffer against the unexpected.
+        </p>
+      </div>
+
+      <!-- Allocations Form Card -->
+      <div class="card allocation-card">
+        <div class="card-header">
+          <h2>Asset Allocation Form</h2>
+          <div class="balance-display">
+            <span>Available Balance:</span>
+            <span id="intro-remaining-balance" class="balance-value">■10,000</span>
+          </div>
+        </div>
+
+        <form id="allocation-form" class="allocation-form" novalidate>
+          <!-- Stocks Input -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="alloc-stocks">Blue-Chip Stocks</label>
+              <div class="info-tooltip-container">
+                <span class="info-icon" tabindex="0" aria-label="Blue-Chip Stocks Information">i</span>
+                <div class="tooltip-box">
+                  <p class="tooltip-title">Blue-Chip Stocks</p>
+                  <p class="tooltip-body">Large, established companies (e.g., tech giants, retail leaders). Moderate risk, stable growth, potential dividends.</p>
+                  <p class="tooltip-example"><strong>Example:</strong> Enter 3000 to invest ■3,000</p>
+                </div>
+              </div>
+            </div>
+            <div class="input-wrapper">
+              <span class="currency-prefix">■</span>
+              <input type="number" id="alloc-stocks" name="stocks" placeholder="e.g. 2500" min="0" max="10000" required>
+            </div>
+            <span id="error-stocks" class="input-error" role="alert"></span>
+          </div>
+
+          <!-- Crypto Input -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="alloc-crypto">Cryptocurrency</label>
+              <div class="info-tooltip-container">
+                <span class="info-icon" tabindex="0" aria-label="Cryptocurrency Information">i</span>
+                <div class="tooltip-box">
+                  <p class="tooltip-title">Cryptocurrency</p>
+                  <p class="tooltip-body">Highly volatile digital currencies (e.g. Bitcoin, Altcoins). High potential for massive gains or total loss.</p>
+                  <p class="tooltip-example"><strong>Example:</strong> Enter 1500 to invest ■1,500</p>
+                </div>
+              </div>
+            </div>
+            <div class="input-wrapper">
+              <span class="currency-prefix">■</span>
+              <input type="number" id="alloc-crypto" name="crypto" placeholder="e.g. 1000" min="0" max="10000" required>
+            </div>
+            <span id="error-crypto" class="input-error" role="alert"></span>
+          </div>
+
+          <!-- Mutual Funds Input -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="alloc-funds">Mutual Funds (S&P 500)</label>
+              <div class="info-tooltip-container">
+                <span class="info-icon" tabindex="0" aria-label="Mutual Funds Information">i</span>
+                <div class="tooltip-box">
+                  <p class="tooltip-title">Mutual Funds</p>
+                  <p class="tooltip-body">Diversified baskets of stocks tracking index funds. Lower risk, steady long-term growth, market average returns.</p>
+                  <p class="tooltip-example"><strong>Example:</strong> Enter 4000 to invest ■4,000</p>
+                </div>
+              </div>
+            </div>
+            <div class="input-wrapper">
+              <span class="currency-prefix">■</span>
+              <input type="number" id="alloc-funds" name="funds" placeholder="e.g. 5000" min="0" max="10000" required>
+            </div>
+            <span id="error-funds" class="input-error" role="alert"></span>
+          </div>
+
+          <!-- Startups Input -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="alloc-startups">Early-Stage Startups</label>
+              <div class="info-tooltip-container">
+                <span class="info-icon" tabindex="0" aria-label="Startups Information">i</span>
+                <div class="tooltip-box">
+                  <p class="tooltip-title">Early-Stage Startups</p>
+                  <p class="tooltip-body">Seed-stage tech or AI startups. High failure rate, but a single successful venture yields astronomical returns.</p>
+                  <p class="tooltip-example"><strong>Example:</strong> Enter 1000 to invest ■1,000</p>
+                </div>
+              </div>
+            </div>
+            <div class="input-wrapper">
+              <span class="currency-prefix">■</span>
+              <input type="number" id="alloc-startups" name="startups" placeholder="e.g. 1500" min="0" max="10000" required>
+            </div>
+            <span id="error-startups" class="input-error" role="alert"></span>
+          </div>
+
+          <div class="form-footer">
+            <div id="form-general-error" class="general-error" role="alert"></div>
+            <button type="submit" class="btn btn-primary btn-large">Confirm Allocations & Start Simulator</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Screen 2: Ticker / Loading transition Screen -->
+    <section id="screen-loading" class="game-screen">
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <h2 class="loading-title">Analyzing Markets...</h2>
+        <div class="ticker-box">
+          <div class="ticker-content" id="ticker-text">
+            * STOCKS UP 1.2% * BITCOIN DROPS BELOW $60K * FED DECLARES INFLATION TARGET STABLE * TECH SECTOR RALLIES *
+          </div>
+        </div>
+        <p class="loading-sub">Crunching numbers & preparing next episode...</p>
+      </div>
+    </section>
+
+    <!-- Screen 3: Scenario Screen -->
+    <section id="screen-scenario" class="game-screen">
+      <div class="story-card">
+        <div class="story-badge" id="scenario-episode-badge">EPISODE 1: THE AI RUSH</div>
+        <h1 class="story-title" id="scenario-title">The Big Tech Breakout</h1>
+        <p class="story-text" id="scenario-text">
+          A breakthrough in generative AI sends massive waves across the tech sector. Analysts call it the next industrial revolution. Meanwhile, regulation whispers loom...
+        </p>
+      </div>
+
+      <!-- Market Event Impact Card -->
+      <div class="card event-card">
+        <h3 class="event-headline" id="scenario-event-headline">Breaking News: Massive scandal hits tech giants!</h3>
+        <p class="event-description" id="scenario-event-desc">
+          Unexpected regulations have been passed, threatening monopolies. Let's see how this affects your portfolio.
+        </p>
+        <button id="scenario-proceed-btn" class="btn btn-primary btn-large">Calculate Portfolio Impact</button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Round Results Screen -->
+    <section id="screen-results" class="game-screen">
+      <div class="results-header">
+        <h1 class="results-title">Round Financial Statement</h1>
+        <p class="results-sub" id="results-round-subtitle">Episode 1 Performance</p>
+      </div>
+
+      <!-- Portfolio Grid -->
+      <div class="results-grid">
+        <!-- Blue-Chips -->
+        <div class="card result-item-card">
+          <h3>Blue-Chip Stocks</h3>
+          <div class="result-values">
+            <div class="val-group">
+              <span class="val-label">Invested:</span>
+              <span class="val-num" id="res-stocks-prev">■0</span>
+            </div>
+            <div class="val-group">
+              <span class="val-label">New Value:</span>
+              <span class="val-num" id="res-stocks-curr">■0</span>
+            </div>
+          </div>
+          <div class="change-tag" id="res-stocks-change">+0%</div>
+        </div>
+
+        <!-- Crypto -->
+        <div class="card result-item-card">
+          <h3>Cryptocurrency</h3>
+          <div class="result-values">
+            <div class="val-group">
+              <span class="val-label">Invested:</span>
+              <span class="val-num" id="res-crypto-prev">■0</span>
+            </div>
+            <div class="val-group">
+              <span class="val-label">New Value:</span>
+              <span class="val-num" id="res-crypto-curr">■0</span>
+            </div>
+          </div>
+          <div class="change-tag" id="res-crypto-change">+0%</div>
+        </div>
+
+        <!-- Mutual Funds -->
+        <div class="card result-item-card">
+          <h3>Mutual Funds</h3>
+          <div class="result-values">
+            <div class="val-group">
+              <span class="val-label">Invested:</span>
+              <span class="val-num" id="res-funds-prev">■0</span>
+            </div>
+            <div class="val-group">
+              <span class="val-label">New Value:</span>
+              <span class="val-num" id="res-funds-curr">■0</span>
+            </div>
+          </div>
+          <div class="change-tag" id="res-funds-change">+0%</div>
+        </div>
+
+        <!-- Startups -->
+        <div class="card result-item-card">
+          <h3>Startups</h3>
+          <div class="result-values">
+            <div class="val-group">
+              <span class="val-label">Invested:</span>
+              <span class="val-num" id="res-startups-prev">■0</span>
+            </div>
+            <div class="val-group">
+              <span class="val-label">New Value:</span>
+              <span class="val-num" id="res-startups-curr">■0</span>
+            </div>
+          </div>
+          <div class="change-tag" id="res-startups-change">+0%</div>
+        </div>
+      </div>
+
+      <!-- Portfolio Summary Card -->
+      <div class="card summary-card">
+        <div class="summary-row">
+          <div>
+            <span class="summary-label">Previous Balance:</span>
+            <h3 id="res-total-prev" class="summary-prev-val">■10,000</h3>
+          </div>
+          <div>
+            <span class="summary-label">New Total Value:</span>
+            <h2 id="res-total-curr" class="summary-curr-val">■10,200</h2>
+          </div>
+          <div>
+            <span class="summary-label">Net Return:</span>
+            <h2 id="res-total-net" class="summary-net-val text-gain">+■200 (+2.0%)</h2>
+          </div>
+        </div>
+        
+        <hr class="summary-divider">
+
+        <div class="educational-insight">
+          <h4><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: text-bottom; margin-right: 6px;"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>
+            Advisor's Debrief
+          </h4>
+          <p id="res-educational-feedback">
+            Your decision to stay diversified in Mutual Funds protected you from the crypto drop. However, you missed out on higher stock gains.
+          </p>
+        </div>
+
+        <div class="summary-actions">
+          <button id="results-next-btn" class="btn btn-primary">Proceed to Next Round</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 5: Final Dashboard / Game Over Screen -->
+    <section id="screen-final" class="game-screen">
+      <div class="results-header">
+        <h1 class="results-title">Quest Complete: Final Audit</h1>
+        <p class="results-sub">How did your investments hold up?</p>
+      </div>
+
+      <div class="final-scorecard card">
+        <div class="score-main">
+          <div class="score-block">
+            <span>Starting Balance</span>
+            <h2>■10,000</h2>
+          </div>
+          <div class="score-arrow">➔</div>
+          <div class="score-block">
+            <span>Final Net Worth</span>
+            <h2 id="final-net-worth" class="text-gain">■14,520</h2>
+          </div>
+        </div>
+
+        <div class="score-status-box">
+          <h3 id="final-status-title">Verdict: Elite Portfolio Manager</h3>
+          <p id="final-status-desc">You successfully beat inflation and navigated a major tech crash by staying diversified. Here is what we learned from your choices.</p>
+        </div>
+      </div>
+
+      <!-- Historical rounds log / performance -->
+      <div class="card history-card">
+        <h3>Performance Breakdown by Episode</h3>
+        <div class="history-list" id="final-history-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="final-actions">
+        <button id="final-restart-btn" class="btn btn-primary btn-large">Start New Simulator Quest</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- "How to Use" Modal Guide -->
+  <div id="how-to-use-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">How to Play Capital Quest</h3>
+        <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-list">
+          <li>
+            <strong>Allocate Your Capital:</strong> You start with <strong>■10,000</strong>. Distribute it across the 4 asset categories. Total allocation must equal exactly ■10,000.
+          </li>
+          <li>
+            <strong>Review Scenarios:</strong> Each round presents a real-world story episode (scandals, market surges, sudden crises).
+          </li>
+          <li>
+            <strong>Analyze the Impact:</strong> Watch how the scenario affects each asset's value. Learn how diversification shields or exposes you.
+          </li>
+          <li>
+            <strong>Read the Advisor Debrief:</strong> Understand the logic behind your results to make better decisions in subsequent rounds.
+          </li>
+          <li>
+            <strong>Reach the End:</strong> Complete all rounds to receive your final audit rating.
+          </li>
+        </ol>
+        <div class="guide-tips">
+          <strong>Pro Tip:</strong> Hover or tap the <span class="info-icon" style="float: none; display: inline-flex; vertical-align: middle;">i</span> icons next to each input field on the entry screen to learn about each asset class before allocating!
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="modal-close-confirm-btn" class="btn btn-primary">Got it, Let's Play!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
