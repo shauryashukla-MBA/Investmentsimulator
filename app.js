@@ -1,129 +1,240 @@
-// Simulation Configuration & Episodes
+// Game Parameters
 const STARTING_BALANCE = 10000;
+const WIN_TARGET = 50000;
+const BANKRUPTCY_LIMIT = 1000;
+const TOTAL_ROUNDS = 10;
+const BLACK_SWAN_CHANCE = 0.15;
 
-const EPISODES = [
+// Asset Database (8 assets total)
+const ALL_ASSETS = {
+  stocks: {
+    name: "Blue-Chip Stocks",
+    emoji: "📈",
+    volatility: "Moderate",
+    description: "Shares in large, established conglomerates. Offers stable dividends and consistent growth.",
+    example: "Invest 20% to gain stability in rising markets.",
+    baseYieldRange: [-0.08, 0.12]
+  },
+  crypto: {
+    name: "Cryptocurrency",
+    emoji: "🪙",
+    volatility: "High",
+    description: "Major digital currencies like Bitcoin and Ethereum. Volatile but highly liquid.",
+    example: "Invest 15% to ride decentralization waves.",
+    baseYieldRange: [-0.25, 0.35]
+  },
+  funds: {
+    name: "Mutual Funds",
+    emoji: "📊",
+    volatility: "Low",
+    description: "Index funds tracking the S&P 500. Highly diversified, lowest chance of severe collapse.",
+    example: "Park 40% to buffer against negative macro events.",
+    baseYieldRange: [-0.03, 0.08]
+  },
+  startups: {
+    name: "AI Startups",
+    emoji: "🚀",
+    volatility: "Very High",
+    description: "Seed-stage investments in artificial intelligence and automation. Extremely high failure/success rates.",
+    example: "Allocate 10% to capture massive tech multipliers.",
+    baseYieldRange: [-0.40, 0.80]
+  },
+  bonds: {
+    name: "High-Yield Bonds",
+    emoji: "🧳",
+    volatility: "Low",
+    description: "Fixed-income debt instruments issued by corporations. Reliable yield during market declines.",
+    example: "Allocate 20% for steady returns during interest rate hikes.",
+    baseYieldRange: [0.02, 0.07]
+  },
+  options: {
+    name: "Short Options",
+    emoji: "🎲",
+    volatility: "Extreme",
+    description: "Leveraged options contracts. High margin decay. Massive payout or total loss of premium.",
+    example: "Allocate 5% to hedge or take aggressive short positions.",
+    baseYieldRange: [-0.60, 1.20]
+  },
+  gold: {
+    name: "Gold & Commodities",
+    emoji: "👑",
+    volatility: "Low",
+    description: "Physical assets like gold bullion and oil. Acts as a hedge against inflation and system collapse.",
+    example: "Put 15% in Gold if global crisis headlines appear.",
+    baseYieldRange: [-0.02, 0.10]
+  },
+  memes: {
+    name: "Meme Coins & NFTs",
+    emoji: "🐸",
+    volatility: "Extreme",
+    description: "Hype-driven community tokens. Can skyrocket based on internet virality or collapse to absolute zero.",
+    example: "Put 5% to gamble on social media noise clues.",
+    baseYieldRange: [-0.80, 2.00]
+  }
+};
+
+// Macro Trends
+const MACRO_TRENDS = [
   {
-    badge: "EPISODE 1: THE AI GOLDRUSH",
-    title: "The Generative Spark",
-    description: "A sudden breakthrough in artificial intelligence triggers a massive wave of venture investment. Model capabilities double overnight. However, legacy tech giants face sudden antitrust audits from the Department of Justice.",
-    headline: "Venture Capital Hits Record Highs; Blue Chips Checked by Regulators",
-    eventDesc: "Startups in the AI sector are skyrocketing. Blue-chip stock growth is dampened by regulators. Cryptocurrencies experience moderate hype, and diversified mutual funds show steady single-digit gains.",
-    // Asset multipliers: gain or loss decimal
-    yields: {
-      stocks: -0.05,    // -5% (due to regulatory pressure)
-      crypto: 0.15,     // +15%
-      funds: 0.04,      // +4%
-      startups: 0.95    // +95% (massive boom)
-    },
-    debriefs: {
-      success: "Incredible allocation! Feeding seed capital directly to Startups during the AI boom yielded astronomical returns.",
-      warning: "You stayed conservative. While Mutual Funds kept you safe, your minimal exposure to Startups left substantial wealth on the table.",
-      neutral: "Your balanced strategy mitigated the Blue-Chip stock dip, but heavier weight in Startups would have yielded a fortune."
-    }
+    headline: "Federal Reserve hints at interest rate hike to combat inflation",
+    impact: { stocks: -0.05, crypto: -0.15, funds: -0.03, startups: -0.20, bonds: 0.03, options: 0.10, gold: 0.05, memes: -0.25 },
+    desc: "Higher rates draw capital away from speculative assets into fixed-income bonds and safe stores of value."
   },
   {
-    badge: "EPISODE 2: THE INFLATION SHOCKWAVE",
-    title: "Central Banks Strike Back",
-    description: "Global energy supply strains trigger a sharp, sudden spike in inflation. In response, central banks globally hike interest rates by 1.5% in a surprise emergency meeting. Liquid venture capital dries up overnight.",
-    headline: "Markets Bleed as Interest Rates Jump; Startups Feel the Freeze",
-    eventDesc: "Venture capital runs dry, crushing startup valuations. High interest rates trigger a sell-off in speculative tech and crypto. Stable mutual funds take a hit but buffer the worst of the shockwave.",
-    yields: {
-      stocks: -0.18,    // -18%
-      crypto: -0.45,    // -45%
-      funds: -0.08,      // -8%
-      startups: -0.55   // -55% (crash)
-    },
-    debriefs: {
-      success: "Superb risk management! Placing your capital in Mutual Funds instead of spec-heavy Startups or Crypto saved your portfolio from absolute ruin.",
-      warning: "A brutal round. Holding heavy positions in Crypto and Startups during an interest rate shock is a classic recipe for capital destruction.",
-      neutral: "A difficult environment for any investor. Your moderate diversification cushioned the blow, but it was still a red round."
-    }
+    headline: "Global energy supply tensions push oil and grain prices up",
+    impact: { stocks: -0.04, crypto: -0.05, funds: -0.02, startups: -0.10, bonds: -0.01, options: 0.15, gold: 0.18, memes: -0.10 },
+    desc: "Resource scarcity boosts commodities (Gold/Oil) while dampening tech startup expansion margins."
   },
   {
-    badge: "EPISODE 3: THE DECENTRALIZED DAWN",
-    title: "The Legacy System Crackdown",
-    description: "A prominent blue-chip software conglomerate collapses under a multi-billion dollar accounting fraud scandal. The traditional stock market goes into a panic, causing investors to seek refuge in decentralized digital assets.",
-    headline: "Systemic Audit Panic Sparks Crypto Flight",
-    eventDesc: "Corporate trust falls to a record low. Stocks and mutual funds tank. However, capital floods into major cryptocurrencies as an alternative store of value. Startup funding remains sluggish.",
-    yields: {
-      stocks: -0.35,    // -35%
-      crypto: 0.80,     // +80%
-      funds: -0.12,     // -12%
-      startups: -0.10    // -10%
-    },
-    debriefs: {
-      success: "Spectacular play! You anticipated the systemic flight to safety and rode the massive Crypto rally to massive gains.",
-      warning: "Traditional markets failed you. Sticking purely to Blue-Chip Stocks and Mutual Funds during an audit scandal cost you a third of your value.",
-      neutral: "A volatile finish. Your returns were flat as the gains in Crypto were cancelled out by your exposure to traditional stocks."
-    }
+    headline: "Central banks expand quantitative easing, pumping liquidity into markets",
+    impact: { stocks: 0.12, crypto: 0.25, funds: 0.06, startups: 0.30, bonds: 0.01, options: 0.20, gold: 0.08, memes: 0.50 },
+    desc: "Capital injection triggers broad asset rallies, particularly boosting high-beta speculative assets."
+  },
+  {
+    headline: "US-China tech manufacturing trade frictions rise as microchip restrictions tighten",
+    impact: { stocks: -0.06, crypto: -0.04, funds: -0.03, startups: -0.15, bonds: 0.02, options: 0.07, gold: 0.10, memes: -0.12 },
+    desc: "Technology restrictions suppress cross-border high-tech startup valuations and stock flows."
+  },
+  {
+    headline: "Red Sea freight transport costs surge 45% following maritime security alerts",
+    impact: { stocks: -0.05, crypto: -0.02, funds: -0.03, startups: -0.08, bonds: 0.01, options: 0.12, gold: 0.15, memes: -0.05 },
+    desc: "Supply chain disruptions spark sudden energy inflation, boosting physical commodities and gold hedges."
   }
 ];
 
-// App State
+// Direct Intel clues
+const INTEL_CLUES = [
+  {
+    headline: "Semiconductor supply bottlenecks worsen; tech sector production drops",
+    asset: "stocks",
+    yieldModifier: -0.15,
+    desc: "Microchip shortages slow assembly lines, directly hurting large technology stocks."
+  },
+  {
+    headline: "Sovereign nation declares major cryptocurrency legal tender for transactions",
+    asset: "crypto",
+    yieldModifier: 0.35,
+    desc: "Government adoption validates crypto, triggering huge digital asset inflows."
+  },
+  {
+    headline: "Venture capitalists announce record-breaking $20B fund for AI startups",
+    asset: "startups",
+    yieldModifier: 0.55,
+    desc: "Massive liquidity inflows drive valuations of early-stage AI startups up."
+  },
+  {
+    headline: "Major bond index hits highest yield in a decade as institutional buying peaks",
+    asset: "bonds",
+    yieldModifier: 0.08,
+    desc: "High yields attract safety-seeking institutional funds, boosting bond prices."
+  },
+  {
+    headline: "Audit discovers systemic leverage inflation inside options market maker desk",
+    asset: "options",
+    yieldModifier: -0.40,
+    desc: "Liquidity panic triggers option premium cascades and contract write-downs."
+  },
+  {
+    headline: "International gold reserves demand hits record high amid currency concerns",
+    asset: "gold",
+    yieldModifier: 0.20,
+    desc: "Sovereign buying drives physical precious metal demand upward."
+  },
+  {
+    headline: "Social media tech mogul tweets support for trending dog-themed meme token",
+    asset: "memes",
+    yieldModifier: 1.20,
+    desc: "Viral hype triggers immediate retail buying frenzy in meme tokens."
+  },
+  {
+    headline: "Geopolitical trade restrictions ease as tariff scaling targets are met",
+    asset: "stocks",
+    yieldModifier: 0.18,
+    desc: "Reduced tariffs boost large international blue-chip stock margins."
+  },
+  {
+    headline: "Consensus reached on national sovereign debt ceiling limit extensions",
+    asset: "bonds",
+    yieldModifier: 0.06,
+    desc: "Sovereign default fears vanish, restoring trust in low-yield bond markets."
+  },
+  {
+    headline: "Major economy details new electric vehicle battery and grid transition subsidies",
+    asset: "startups",
+    yieldModifier: 0.35,
+    desc: "Tax subsidies immediately boost funding into clean energy technology startups."
+  }
+];
+
+// Red Herring/Noise Headlines
+const NOISE_HEADLINES = [
+  { headline: "Celebrity investor purchases multi-million dollar private island in South Pacific" },
+  { headline: "Viral video of dancing cats causes brief internet server outages" },
+  { headline: "Leading shoe manufacturer announces carbon-neutral sneaker line" },
+  { headline: "Premium coffee chain launches space-themed beverage program" },
+  { headline: "New fitness app gains traction offering rewards for daily walking steps" }
+];
+
+// Black Swan Catastrophic / Boom Events
+const BLACK_SWANS = [
+  {
+    title: "Global Pandemic Lockdown 🦠",
+    desc: "A sudden pandemic forces global quarantine. Supply chains freeze. High-risk funding crashes, while safety-hedges rally.",
+    yields: { stocks: -0.35, crypto: -0.30, funds: -0.15, startups: -0.50, bonds: 0.04, options: -0.60, gold: 0.35, memes: -0.70 }
+  },
+  {
+    title: "Government Crypto Ban 🚫",
+    desc: "A coalition of major economies outlaws digital asset custody and transactions, triggering massive panic sell-offs.",
+    yields: { stocks: 0.10, crypto: -0.80, funds: 0.05, startups: 0.08, bonds: 0.02, options: -0.30, gold: 0.25, memes: -0.99 }
+  },
+  {
+    title: "Nuclear Fusion Energy Breakthrough ⚛️",
+    desc: "Scientists achieve commercial-grade net energy gain using fusion. Infinite cheap energy is unlocked, driving tech and startups into hyper-drive.",
+    yields: { stocks: 0.30, crypto: 0.40, funds: 0.15, startups: 1.50, bonds: -0.05, options: 0.80, gold: -0.25, memes: 0.60 }
+  },
+  {
+    title: "Legacy Bank Accounting Fraud 📉",
+    desc: "A top-5 global bank collapses overnight due to systemic accounting fraud, throwing traditional stock indices into a tailspin.",
+    yields: { stocks: -0.40, crypto: 0.70, funds: -0.20, startups: -0.25, bonds: -0.10, options: 0.40, gold: 0.40, memes: 0.30 }
+  }
+];
+
+// Game State variables
 let state = {
   currentBalance: STARTING_BALANCE,
-  currentEpisode: 0,
-  allocations: {
-    stocks: 0,
-    crypto: 0,
-    funds: 0,
-    startups: 0
-  },
-  history: [] // Array of { episode: 0, prevBalance: X, newBalance: Y, yields: {}, prevAllocations: {} }
+  currentRound: 1,
+  activeAssets: [],
+  currentClues: {},
+  allocations: {}, // Key: assetKey, Value: percentage (0-100)
+  prevAllocations: {}, // For rebalancing fee
+  history: [] // Array of { round, prevBalance, feeCharged, newBalance, yields, allocations, blackSwan }
 };
 
 // DOM Elements
 const screenIntro = document.getElementById('screen-intro');
+const screenNews = document.getElementById('screen-news');
+const screenAllocation = document.getElementById('screen-allocation');
 const screenLoading = document.getElementById('screen-loading');
-const screenScenario = document.getElementById('screen-scenario');
 const screenResults = document.getElementById('screen-results');
 const screenFinal = document.getElementById('screen-final');
+
+const startCampaignBtn = document.getElementById('start-campaign-btn');
+const newsProceedBtn = document.getElementById('news-proceed-btn');
+const resultsNextBtn = document.getElementById('results-next-btn');
+const finalRestartBtn = document.getElementById('final-restart-btn');
 
 const howToUseBtn = document.getElementById('how-to-use-btn');
 const howToUseModal = document.getElementById('how-to-use-modal');
 const modalCloseBtn = document.getElementById('modal-close-btn');
 const modalCloseConfirmBtn = document.getElementById('modal-close-confirm-btn');
 
-const allocationForm = document.getElementById('allocation-form');
-const introRemainingBalance = document.getElementById('intro-remaining-balance');
-
-const allocInputs = {
-  stocks: document.getElementById('alloc-stocks'),
-  crypto: document.getElementById('alloc-crypto'),
-  funds: document.getElementById('alloc-funds'),
-  startups: document.getElementById('alloc-startups')
-};
-
-const errorElements = {
-  stocks: document.getElementById('error-stocks'),
-  crypto: document.getElementById('error-crypto'),
-  funds: document.getElementById('error-funds'),
-  startups: document.getElementById('error-startups')
-};
-
-const formGeneralError = document.getElementById('form-general-error');
-
-// Event listener setup
+// Page load initialization
 document.addEventListener('DOMContentLoaded', () => {
   setupModalEvents();
-  setupValidationEvents();
-  setupGameFlow();
+  setupButtonFlows();
 });
 
-// Screen switcher helper
-function showScreen(screen) {
-  const screens = [screenIntro, screenLoading, screenScenario, screenResults, screenFinal];
-  screens.forEach(s => {
-    s.classList.remove('active');
-  });
-  
-  // Wait a frame for transition reset
-  requestAnimationFrame(() => {
-    screen.classList.add('active');
-  });
-}
-
-// Modal logic
+// Modal Logic
 function setupModalEvents() {
   const openModal = () => howToUseModal.classList.add('show');
   const closeModal = () => howToUseModal.classList.remove('show');
@@ -132,14 +243,10 @@ function setupModalEvents() {
   modalCloseBtn.addEventListener('click', closeModal);
   modalCloseConfirmBtn.addEventListener('click', closeModal);
 
-  // Close when clicking outside modal box
   howToUseModal.addEventListener('click', (e) => {
-    if (e.target === howToUseModal) {
-      closeModal();
-    }
+    if (e.target === howToUseModal) closeModal();
   });
 
-  // ESC key to close modal
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && howToUseModal.classList.contains('show')) {
       closeModal();
@@ -147,326 +254,484 @@ function setupModalEvents() {
   });
 }
 
-// Live calculation & form validation
-function setupValidationEvents() {
-  const inputs = Object.values(allocInputs);
+// State Screen Switcher
+function showScreen(screen) {
+  const screens = [screenIntro, screenNews, screenAllocation, screenLoading, screenResults, screenFinal];
+  screens.forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
   
-  inputs.forEach(input => {
-    // Recalculate remaining balance on input
-    input.addEventListener('input', () => {
-      validateInput(input);
-      updateRemainingDisplay();
-    });
-
-    input.addEventListener('blur', () => {
-      validateInput(input);
-      updateRemainingDisplay();
-    });
-  });
-
-  allocationForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (validateForm()) {
-      // Allocate the values
-      state.allocations.stocks = parseFloat(allocInputs.stocks.value) || 0;
-      state.allocations.crypto = parseFloat(allocInputs.crypto.value) || 0;
-      state.allocations.funds = parseFloat(allocInputs.funds.value) || 0;
-      state.allocations.startups = parseFloat(allocInputs.startups.value) || 0;
-
-      // Start the loading simulation
-      triggerScenarioStage();
-    }
+  screen.style.display = 'flex';
+  requestAnimationFrame(() => {
+    screen.classList.add('active');
   });
 }
 
-function validateInput(input) {
-  const name = input.name;
-  const val = input.value;
-  const errorEl = errorElements[name];
-  
-  if (val === '') {
-    errorEl.textContent = '';
-    return true;
-  }
-
-  const num = parseFloat(val);
-  if (isNaN(num)) {
-    errorEl.textContent = `Please enter a valid number for ${input.previousElementSibling.firstElementChild.textContent}.`;
-    input.classList.add('invalid');
-    return false;
-  }
-
-  if (num < 0) {
-    errorEl.textContent = 'Investment amount cannot be negative.';
-    input.classList.add('invalid');
-    return false;
-  }
-
-  if (num > state.currentBalance) {
-    errorEl.textContent = `Investment cannot exceed your current balance of ■${state.currentBalance.toLocaleString()}.`;
-    input.classList.add('invalid');
-    return false;
-  }
-
-  errorEl.textContent = '';
-  input.classList.remove('invalid');
-  return true;
-}
-
-function updateRemainingDisplay() {
-  let totalAllocated = 0;
-  Object.values(allocInputs).forEach(input => {
-    totalAllocated += parseFloat(input.value) || 0;
+// Flow configuration
+function setupButtonFlows() {
+  startCampaignBtn.addEventListener('click', () => {
+    initGame();
+    generateAndShowNews();
   });
 
-  const remaining = state.currentBalance - totalAllocated;
-  introRemainingBalance.textContent = `■${remaining.toLocaleString()}`;
-  
-  if (remaining < 0) {
-    introRemainingBalance.style.color = 'var(--color-accent-loss)';
-  } else if (remaining === 0) {
-    introRemainingBalance.style.color = 'var(--color-accent-gain)';
-  } else {
-    introRemainingBalance.style.color = 'var(--color-text-main)';
-  }
-}
-
-function validateForm() {
-  let isValid = true;
-  let totalAllocated = 0;
-  formGeneralError.textContent = '';
-
-  // Validate each field individually
-  Object.values(allocInputs).forEach(input => {
-    if (!validateInput(input)) {
-      isValid = false;
-    }
-    totalAllocated += parseFloat(input.value) || 0;
+  newsProceedBtn.addEventListener('click', () => {
+    renderAllocationScreen();
   });
 
-  if (!isValid) {
-    formGeneralError.textContent = 'Please correct the errors in the fields above.';
-    return false;
-  }
-
-  // Check total sum matches current balance exactly
-  if (totalAllocated !== state.currentBalance) {
-    formGeneralError.textContent = `Your total allocation must be exactly equal to your balance of ■${state.currentBalance.toLocaleString()}. (Current total allocated: ■${totalAllocated.toLocaleString()})`;
-    return false;
-  }
-
-  return true;
-}
-
-// Game Flow Logic
-function setupGameFlow() {
-  // Scenario proceed button clicked
-  document.getElementById('scenario-proceed-btn').addEventListener('click', () => {
-    triggerLoadingTransition(() => {
-      calculateAndShowResults();
-    });
-  });
-
-  // Next round proceed
-  document.getElementById('results-next-btn').addEventListener('click', () => {
-    state.currentEpisode++;
-    if (state.currentEpisode < EPISODES.length) {
-      // Set up next allocation screen
-      prepareNextAllocationScreen();
-    } else {
+  resultsNextBtn.addEventListener('click', () => {
+    // Check game over triggers
+    if (state.currentBalance >= WIN_TARGET || state.currentBalance < BANKRUPTCY_LIMIT || state.currentRound >= TOTAL_ROUNDS) {
       showFinalAudit();
+    } else {
+      state.currentRound++;
+      generateAndShowNews();
     }
   });
 
-  // Restart game
-  document.getElementById('final-restart-btn').addEventListener('click', () => {
-    resetGame();
+  finalRestartBtn.addEventListener('click', () => {
+    initGame();
+    generateAndShowNews();
   });
 }
 
-function triggerScenarioStage() {
-  triggerLoadingTransition(() => {
-    const episode = EPISODES[state.currentEpisode];
-    document.getElementById('scenario-episode-badge').textContent = episode.badge;
-    document.getElementById('scenario-title').textContent = episode.title;
-    document.getElementById('scenario-text').textContent = episode.description;
-    document.getElementById('scenario-event-headline').textContent = episode.headline;
-    document.getElementById('scenario-event-desc').textContent = episode.eventDesc;
-    
-    showScreen(screenScenario);
-  });
+// Initialize game
+function initGame() {
+  state.currentBalance = STARTING_BALANCE;
+  state.currentRound = 1;
+  state.allocations = {};
+  state.prevAllocations = {};
+  state.history = [];
 }
 
+// Generate round news clues
+function generateAndShowNews() {
+  document.getElementById('news-episode-badge').textContent = `QUARTER ${state.currentRound} INTEL 📡`;
+  
+  // Select active assets for this round
+  // Blue-Chip Stocks and Mutual Funds are always available to anchor the portfolio.
+  const core = ['stocks', 'funds'];
+  const pool = ['crypto', 'startups', 'bonds', 'options', 'gold', 'memes'];
+  
+  // Shuffle pool and select 4 assets
+  const shuffledPool = pool.sort(() => 0.5 - Math.random());
+  state.activeAssets = [...core, ...shuffledPool.slice(0, 4)];
+
+  // Pick one random macro indicator
+  const macroIdx = Math.floor(Math.random() * MACRO_TRENDS.length);
+  const macro = MACRO_TRENDS[macroIdx];
+
+  // Pick one direct hint that relates to one of our active assets
+  const matchingIntel = INTEL_CLUES.filter(clue => state.activeAssets.includes(clue.asset));
+  const hint = matchingIntel[Math.floor(Math.random() * matchingIntel.length)];
+
+  // Pick one distraction noise
+  const distract = NOISE_HEADLINES[Math.floor(Math.random() * NOISE_HEADLINES.length)];
+
+  state.currentClues = { macro, hint };
+
+  // Update News feeds in terminal
+  document.getElementById('news-headline-macro').textContent = macro.headline;
+  document.getElementById('news-headline-hint').textContent = hint.headline;
+  document.getElementById('news-headline-distract').textContent = distract.headline;
+
+  showScreen(screenNews);
+}
+
+// Render dynamic allocation inputs
+function renderAllocationScreen() {
+  document.getElementById('allocation-round-title').textContent = `Quarter ${state.currentRound} Allocations`;
+  document.getElementById('allocation-balance-value').textContent = `■${Math.round(state.currentBalance).toLocaleString()}`;
+  document.getElementById('allocation-general-error').textContent = '';
+
+  const container = document.getElementById('dynamic-inputs-container');
+  container.innerHTML = '';
+
+  // Initialize allocations state if not set
+  state.activeAssets.forEach(key => {
+    if (state.allocations[key] === undefined) {
+      state.allocations[key] = 0;
+    }
+  });
+
+  state.activeAssets.forEach(key => {
+    const asset = ALL_ASSETS[key];
+    const savedVal = state.allocations[key] || 0;
+
+    const group = document.createElement('div');
+    group.className = 'slider-group';
+    group.innerHTML = `
+      <div class="input-label-row">
+        <label for="slide-${key}">${asset.emoji} ${asset.name}</label>
+        <div class="info-tooltip-container">
+          <span class="info-icon" tabindex="0">i</span>
+          <div class="tooltip-box">
+            <p class="tooltip-title">${asset.name}</p>
+            <p class="tooltip-body">${asset.description}</p>
+            <p class="tooltip-example"><strong>Tip:</strong> ${asset.example}</p>
+          </div>
+        </div>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="slide-${key}" name="${key}" min="0" max="100" value="${savedVal}">
+        <span id="display-${key}" class="slider-value-display">${savedVal}%</span>
+      </div>
+    `;
+
+    container.appendChild(group);
+
+    // Live update listeners
+    const slider = group.querySelector('input');
+    const display = group.querySelector('.slider-value-display');
+
+    slider.addEventListener('input', () => {
+      display.textContent = `${slider.value}%`;
+      state.allocations[key] = parseInt(slider.value) || 0;
+      updatePoolProgress();
+    });
+  });
+
+  // Setup form submission handler
+  const form = document.getElementById('portfolio-form');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (validateAllocationSum()) {
+      triggerLoadingTransition(() => {
+        calculateQuarterYields();
+      });
+    }
+  };
+
+  updatePoolProgress();
+  showScreen(screenAllocation);
+}
+
+function updatePoolProgress() {
+  let total = 0;
+  state.activeAssets.forEach(key => {
+    total += state.allocations[key] || 0;
+  });
+
+  const poolText = document.getElementById('allocation-pool-pct');
+  const fill = document.getElementById('allocation-pool-progress');
+
+  poolText.textContent = `${total}% / 100%`;
+  fill.style.width = `${Math.min(total, 100)}%`;
+
+  if (total > 100) {
+    fill.className = 'pool-progress-fill overlimit';
+    poolText.style.color = 'var(--color-accent-loss)';
+  } else if (total === 100) {
+    fill.className = 'pool-progress-fill';
+    poolText.style.color = 'var(--color-accent-gain)';
+  } else {
+    fill.className = 'pool-progress-fill';
+    poolText.style.color = 'var(--color-text-main)';
+  }
+}
+
+function validateAllocationSum() {
+  let total = 0;
+  state.activeAssets.forEach(key => {
+    total += state.allocations[key] || 0;
+  });
+
+  const err = document.getElementById('allocation-general-error');
+  if (total !== 100) {
+    err.textContent = `Allocations must total exactly 100%. (Current total: ${total}%)`;
+    return false;
+  }
+
+  err.textContent = '';
+  return true;
+}
+
+// Transition loader
 function triggerLoadingTransition(callback) {
   showScreen(screenLoading);
   
-  // Custom news ticker variations based on round
-  const tickers = [
-    "* STOCKS VOLATILE * INFLATION INDEX SURGES * AI STARTUP SECURES BILLION DOLLAR SEED * BTC RISES *",
-    "* INTEREST RATE DECISION INMINENT * COMMODITIES RALLY * BOND YIELDS SPIKE * CRYPTO SELL-OFF *",
-    "* SYSTEM AUDITS COMMENCE * TRADITIONAL BANKS CAUTIOUS * CRYPTO FLOWS INCREASE * STARTUPS FLATTEN *"
+  const loadingTickers = [
+    "* ORDER TRANSMITTED * SECURITY CLEARANCE SECURED * BROKERAGE FEE ESTIMATION IN PROGRESS... *",
+    "* RUNNING RANDOM MONTE CARLO INTEGRATIONS * SYSTEM HEDGES VERIFIED * DECRYPTING STORY DATA... *",
+    "* COMMITTING TRANSACTION DATA TO HISTORICAL LEDGER * PREPARING ECONOMIC FEEDBACK PORTAL... *"
   ];
-  document.getElementById('ticker-text').textContent = tickers[state.currentEpisode % tickers.length];
+  document.getElementById('ticker-text').textContent = loadingTickers[state.currentRound % loadingTickers.length];
 
-  // Force minimum 1.5s loader transition to show premium visual polish
   setTimeout(() => {
     callback();
-  }, 1500);
+  }, 1600);
 }
 
-function calculateAndShowResults() {
-  const episode = EPISODES[state.currentEpisode];
-  const alloc = state.allocations;
-  const yields = episode.yields;
-
-  // Compute values
-  const prevStocks = alloc.stocks;
-  const prevCrypto = alloc.crypto;
-  const prevFunds = alloc.funds;
-  const prevStartups = alloc.startups;
-
-  const currStocks = Math.round(prevStocks * (1 + yields.stocks));
-  const currCrypto = Math.round(prevCrypto * (1 + yields.crypto));
-  const currFunds = Math.round(prevFunds * (1 + yields.funds));
-  const currStartups = Math.round(prevStartups * (1 + yields.startups));
-
-  const prevTotal = prevStocks + prevCrypto + prevFunds + prevStartups;
-  const currTotal = currStocks + currCrypto + currFunds + currStartups;
-  const netReturn = currTotal - prevTotal;
-  const percentReturn = ((netReturn / prevTotal) * 100).toFixed(1);
-
-  // Update State
-  state.currentBalance = currTotal;
-  state.history.push({
-    episodeIndex: state.currentEpisode,
-    prevBalance: prevTotal,
-    newBalance: currTotal,
-    allocations: { ...alloc },
-    yields: { ...yields },
-    results: {
-      stocks: currStocks,
-      crypto: currCrypto,
-      funds: currFunds,
-      startups: currStartups
-    }
+// Run math
+function calculateQuarterYields() {
+  const prevBalance = state.currentBalance;
+  
+  // Calculate rebalancing fee
+  let diffSum = 0;
+  const allKeys = new Set([...Object.keys(state.allocations), ...Object.keys(state.prevAllocations)]);
+  allKeys.forEach(key => {
+    const valNew = state.allocations[key] || 0;
+    const valOld = state.prevAllocations[key] || 0;
+    diffSum += Math.abs(valNew - valOld);
   });
 
-  // Populate UI Results Grid
-  populateResultCard('res-stocks', prevStocks, currStocks, yields.stocks);
-  populateResultCard('res-crypto', prevCrypto, currCrypto, yields.crypto);
-  populateResultCard('res-funds', prevFunds, currFunds, yields.funds);
-  populateResultCard('res-startups', prevStartups, currStartups, yields.startups);
+  const rebalancedPercentage = diffSum / 2;
+  const brokerageFee = state.history.length > 0 ? (rebalancedPercentage / 100) * 0.01 * prevBalance : 0;
+  
+  const investmentCapital = prevBalance - brokerageFee;
 
-  // Update total numbers
-  document.getElementById('results-round-subtitle').textContent = episode.badge;
-  document.getElementById('res-total-prev').textContent = `■${prevTotal.toLocaleString()}`;
-  document.getElementById('res-total-curr').textContent = `■${currTotal.toLocaleString()}`;
+  let blackSwan = null;
+  if (state.currentRound > 1 && Math.random() < BLACK_SWAN_CHANCE) {
+    blackSwan = BLACK_SWANS[Math.floor(Math.random() * BLACK_SWANS.length)];
+  }
+
+  const roundYields = {};
+  const roundYieldDetails = {}; // Stores base, macro, intel breakdowns
+  const newAssetValues = {};
+
+  state.activeAssets.forEach(key => {
+    const allocPct = state.allocations[key] || 0;
+    const allocatedMoney = (allocPct / 100) * investmentCapital;
+    
+    let yieldVal = 0;
+    let base = 0;
+    let macroMod = 0;
+    let intelMod = 0;
+
+    if (blackSwan) {
+      yieldVal = blackSwan.yields[key] !== undefined ? blackSwan.yields[key] : 0;
+    } else {
+      const asset = ALL_ASSETS[key];
+      const baseMin = asset.baseYieldRange[0];
+      const baseMax = asset.baseYieldRange[1];
+      base = baseMin + Math.random() * (baseMax - baseMin);
+
+      macroMod = state.currentClues.macro.impact[key] || 0;
+
+      if (state.currentClues.hint.asset === key) {
+        intelMod = state.currentClues.hint.yieldModifier;
+      }
+
+      yieldVal = base + macroMod + intelMod;
+    }
+
+    roundYields[key] = yieldVal;
+    roundYieldDetails[key] = { base, macro: macroMod, intel: intelMod, total: yieldVal };
+    newAssetValues[key] = Math.round(allocatedMoney * (1 + yieldVal));
+  });
+
+  let endBalance = 0;
+  state.activeAssets.forEach(key => {
+    endBalance += newAssetValues[key];
+  });
+
+  state.currentBalance = endBalance;
+  state.prevAllocations = { ...state.allocations };
+
+  const historyRecord = {
+    round: state.currentRound,
+    prevBalance,
+    feeCharged: brokerageFee,
+    rebalancedPct: rebalancedPercentage,
+    newBalance: endBalance,
+    yields: roundYields,
+    yieldDetails: roundYieldDetails,
+    allocations: { ...state.allocations },
+    blackSwan
+  };
+  state.history.push(historyRecord);
+
+  renderResultsScreen(historyRecord, newAssetValues);
+}
+
+function renderResultsScreen(record, newAssetValues) {
+  const banner = document.getElementById('black-swan-banner');
+  if (record.blackSwan) {
+    banner.style.display = 'block';
+    document.getElementById('black-swan-title').textContent = record.blackSwan.title;
+    document.getElementById('black-swan-desc').textContent = record.blackSwan.desc;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const feeAlert = document.getElementById('rebalance-fee-alert');
+  if (record.feeCharged > 0) {
+    feeAlert.style.display = 'flex';
+    document.getElementById('rebalance-fee-text').textContent = `Charged ■${Math.round(record.feeCharged).toLocaleString()} rebalancing fee (1%) for portfolio restructure adjustments.`;
+  } else {
+    feeAlert.style.display = 'none';
+  }
+
+  // Populate dynamic results grid
+  const grid = document.getElementById('results-grid-container');
+  grid.innerHTML = '';
+
+  state.activeAssets.forEach(key => {
+    const asset = ALL_ASSETS[key];
+    const allocPct = record.allocations[key] || 0;
+    const investedMoney = Math.round((allocPct / 100) * (record.prevBalance - record.feeCharged));
+    const currVal = newAssetValues[key] || 0;
+    const yieldVal = record.yields[key] || 0;
+
+    const card = document.createElement('div');
+    card.className = 'card result-item-card';
+    card.innerHTML = `
+      <h3>${asset.emoji} ${asset.name}</h3>
+      <div class="result-values">
+        <div class="val-group">
+          <span class="val-label">Allocation:</span>
+          <span class="val-num">${allocPct}%</span>
+        </div>
+        <div class="val-group">
+          <span class="val-label">Invested:</span>
+          <span class="val-num">■${investedMoney.toLocaleString()}</span>
+        </div>
+        <div class="val-group">
+          <span class="val-label">New Value:</span>
+          <span class="val-num">■${currVal.toLocaleString()}</span>
+        </div>
+      </div>
+      <div class="change-tag">${yieldVal >= 0 ? '+' : ''}${(yieldVal * 100).toFixed(0)}%</div>
+    `;
+
+    const badge = card.querySelector('.change-tag');
+    if (yieldVal > 0) {
+      badge.className = 'change-tag gain';
+    } else if (yieldVal < 0) {
+      badge.className = 'change-tag loss';
+    } else {
+      badge.className = 'change-tag neutral';
+    }
+
+    grid.appendChild(card);
+  });
+
+  // Populate Detailed Audit Report Text Elements
+  const feeSummaryEl = document.getElementById('breakdown-fee-summary');
+  if (state.history.length <= 1) {
+    feeSummaryEl.textContent = `Quarter 1 Initial allocations set. No rebalancing fee was assessed. Capital invested: ■${Math.round(record.prevBalance).toLocaleString()}.`;
+  } else {
+    feeSummaryEl.textContent = `Rebalanced ${record.rebalancedPct.toFixed(0)}% of previous portfolio holdings. Transaction volume processed: ■${Math.round(record.prevBalance * (record.rebalancedPct / 100)).toLocaleString()}. Brokerage fee charged: ■${Math.round(record.feeCharged).toLocaleString()} (1% rate). Capital deployed: ■${Math.round(record.prevBalance - record.feeCharged).toLocaleString()}.`;
+  }
+
+  const yieldsListEl = document.getElementById('breakdown-yields-list');
+  yieldsListEl.innerHTML = '';
+
+  state.activeAssets.forEach(key => {
+    const asset = ALL_ASSETS[key];
+    const details = record.yieldDetails[key];
+    const allocPct = record.allocations[key] || 0;
+    
+    if (allocPct === 0) return; // Skip display for assets that had no money allocated to reduce clutter
+
+    const line = document.createElement('div');
+    line.style.display = 'flex';
+    line.style.justifyContent = 'space-between';
+    line.style.padding = '0.3rem 0';
+    line.style.borderBottom = '1px solid rgba(255, 255, 255, 0.03)';
+    
+    const pctString = (val) => `${val >= 0 ? '+' : ''}${(val * 100).toFixed(1)}%`;
+
+    if (record.blackSwan) {
+      line.innerHTML = `
+        <span style="font-weight: 500;">${asset.emoji} ${asset.name}</span>
+        <span style="color: var(--color-accent-loss);">Black Swan override: ${pctString(record.yields[key])}</span>
+      `;
+    } else {
+      let breakdownText = `Base ${pctString(details.base)} | Macro ${pctString(details.macro)}`;
+      if (details.intel !== 0) {
+        breakdownText += ` | Geopolitical ${pctString(details.intel)}`;
+      }
+      
+      line.innerHTML = `
+        <span><strong style="color: var(--color-text-main);">${asset.emoji} ${asset.name}</strong> (${allocPct}%)</span>
+        <span style="color: var(--color-text-muted); font-size: 0.8rem; margin-right: auto; margin-left: 10px;">[${breakdownText}]</span>
+        <span style="font-weight: 700; color: ${details.total >= 0 ? 'var(--color-accent-gain)' : 'var(--color-accent-loss)'};">${pctString(details.total)}</span>
+      `;
+    }
+    yieldsListEl.appendChild(line);
+  });
+
+  // Update total card values
+  document.getElementById('results-round-subtitle').textContent = `Quarter ${record.round} Performance Statistics`;
+  document.getElementById('res-total-prev').textContent = `■${Math.round(record.prevBalance).toLocaleString()}`;
+  document.getElementById('res-total-curr').textContent = `■${Math.round(record.newBalance).toLocaleString()}`;
   
-  const netEl = document.getElementById('res-total-net');
+  const netReturn = record.newBalance - record.prevBalance;
+  const pct = ((netReturn / record.prevBalance) * 100).toFixed(1);
   const plusSign = netReturn >= 0 ? '+' : '';
-  netEl.textContent = `${plusSign}■${netReturn.toLocaleString()} (${plusSign}${percentReturn}%)`;
-  
+  const netEl = document.getElementById('res-total-net');
+  netEl.textContent = `${plusSign}■${Math.round(netReturn).toLocaleString()} (${plusSign}${pct}%)`;
+
   if (netReturn >= 0) {
     netEl.className = 'summary-net-val text-gain';
   } else {
     netEl.className = 'summary-net-val text-loss';
   }
 
-  // Educational Feedback selection
-  let debriefText = episode.debriefs.neutral;
-  if (prevStartups > prevTotal * 0.4 && state.currentEpisode === 0) {
-    debriefText = episode.debriefs.success;
-  } else if (prevFunds > prevTotal * 0.4 && state.currentEpisode === 1) {
-    debriefText = episode.debriefs.success;
-  } else if (prevCrypto > prevTotal * 0.4 && state.currentEpisode === 2) {
-    debriefText = episode.debriefs.success;
-  } else if (state.currentEpisode === 0 && prevStartups === 0) {
-    debriefText = episode.debriefs.warning;
-  } else if (state.currentEpisode === 1 && (prevStartups > prevTotal * 0.4 || prevCrypto > prevTotal * 0.4)) {
-    debriefText = episode.debriefs.warning;
-  } else if (state.currentEpisode === 2 && (prevStocks > prevTotal * 0.4 || prevFunds > prevTotal * 0.4)) {
-    debriefText = episode.debriefs.warning;
-  }
+  // Set advisory debrief text
+  let feedback = "";
+  if (record.blackSwan) {
+    feedback = `A Black Swan emergency (${record.blackSwan.title}) disrupted standard indicators. Safe assets like Mutual Funds or Gold offered shields, while speculative plays suffered heavy drawdowns.`;
+  } else {
+    const hintAsset = state.currentClues.hint.asset;
+    const hintYield = record.yields[hintAsset];
+    const hintAlloc = record.allocations[hintAsset] || 0;
 
-  document.getElementById('res-educational-feedback').textContent = debriefText;
+    if (hintYield > 0 && hintAlloc >= 30) {
+      feedback = `Excellent deduction! You noticed the intel feed hinting at ${ALL_ASSETS[hintAsset].name} and correctly overweighted your allocation, capturing massive alpha yields. 📈`;
+    } else if (hintYield < 0 && hintAlloc >= 25) {
+      feedback = `Risk alert! The intelligence logs warned of issues in ${ALL_ASSETS[hintAsset].name}, but your high allocation of ${hintAlloc}% dragged down your overall yields. Diversify or scale down next round. ⚠️`;
+    } else {
+      feedback = `Good diversification. Balancing capital buffer indices allowed you to weather macro trends. Read next quarter's hints carefully to spot outperforming sectors. 📊`;
+    }
+  }
+  document.getElementById('res-educational-feedback').textContent = feedback;
 
   showScreen(screenResults);
 }
 
-function populateResultCard(prefix, prev, curr, yieldVal) {
-  document.getElementById(`${prefix}-prev`).textContent = `■${prev.toLocaleString()}`;
-  document.getElementById(`${prefix}-curr`).textContent = `■${curr.toLocaleString()}`;
-  
-  const changeEl = document.getElementById(`${prefix}-change`);
-  const pct = (yieldVal * 100).toFixed(0);
-  const plusSign = yieldVal >= 0 ? '+' : '';
-  
-  changeEl.textContent = `${plusSign}${pct}%`;
-  
-  if (yieldVal > 0) {
-    changeEl.className = 'change-tag gain';
-  } else if (yieldVal < 0) {
-    changeEl.className = 'change-tag loss';
-  } else {
-    changeEl.className = 'change-tag neutral';
-  }
-}
-
-function prepareNextAllocationScreen() {
-  // Update header screen with new starting total
-  document.querySelector('#screen-intro .story-badge').textContent = `EPISODE ${state.currentEpisode + 1}`;
-  document.querySelector('#screen-intro .story-title').textContent = `Reallocating ■${state.currentBalance.toLocaleString()}`;
-  
-  document.querySelector('#screen-intro .story-text').innerHTML = `
-    Round ${state.currentEpisode} financial updates have settled. You now control <strong>■${state.currentBalance.toLocaleString()}</strong> in liquid funds. 
-    The market is heating up. Re-allocate your capital based on the latest global trends.
-  `;
-
-  // Reset inputs to equal split as placeholder, or empty
-  Object.values(allocInputs).forEach(input => {
-    input.value = '';
-    input.classList.remove('invalid');
-  });
-  
-  Object.values(errorElements).forEach(el => {
-    el.textContent = '';
-  });
-
-  formGeneralError.textContent = '';
-  updateRemainingDisplay();
-  showScreen(screenIntro);
-}
-
+// Show game summary page
 function showFinalAudit() {
-  const nw = state.currentBalance;
-  document.getElementById('final-net-worth').textContent = `■${nw.toLocaleString()}`;
-  
+  const finalBal = state.currentBalance;
+  document.getElementById('final-net-worth').textContent = `■${Math.round(finalBal).toLocaleString()}`;
+
+  const headerTitle = document.getElementById('final-header-title');
+  const headerSub = document.getElementById('final-header-sub');
   const titleEl = document.getElementById('final-status-title');
   const descEl = document.getElementById('final-status-desc');
-  const nwClass = nw >= STARTING_BALANCE ? 'text-gain' : 'text-loss';
-  document.getElementById('final-net-worth').className = nwClass;
 
-  // Grade user performance
-  if (nw > 15000) {
-    titleEl.textContent = "Verdict: Legendary Venture Capitalist (Elite Tier)";
-    descEl.textContent = "Incredible trading! You captured high-velocity opportunities in startups and cryptocurrency while successfully shielding your portfolio from inflation crashes. Wall Street wants your resume.";
-  } else if (nw >= 10500) {
-    titleEl.textContent = "Verdict: Professional Portfolio Manager (Steady Tier)";
-    descEl.textContent = "Great job! You navigated a highly volatile economic period and ended in green. Your cautious, balanced approaches kept you safe from the worst shocks.";
-  } else if (nw >= 8000) {
-    titleEl.textContent = "Verdict: Retail Index Saver (Conservative Tier)";
-    descEl.textContent = "You finished near break-even. While you didn't lose everything, you missed significant sector expansions or suffered from severe rate shock. Focus on balanced positioning.";
+  const netClass = finalBal >= STARTING_BALANCE ? 'text-gain' : 'text-loss';
+  document.getElementById('final-net-worth').className = netClass;
+
+  if (finalBal >= WIN_TARGET) {
+    headerTitle.textContent = "🏆 Quest Cleared: Financial Guru";
+    headerSub.textContent = "You successfully achieved the ■50,000 wealth threshold!";
+    titleEl.textContent = "Verdict: 👑 Sovereign Cyber Whale (Elite Tier)";
+    descEl.textContent = `Incredible execution! You successfully achieved a final balance of ■${Math.round(finalBal).toLocaleString()} by masterfully decyphering terminal bulletins, rebalancing at minimal cost, and surviving unpredictable macro storms. Wall Street wants to manage your assets.`;
+  } else if (finalBal < BANKRUPTCY_LIMIT) {
+    headerTitle.textContent = "💀 Quest Failed: Bankruptcy";
+    headerSub.textContent = "Your asset balance dropped below the ■1,000 threshold.";
+    titleEl.textContent = "Verdict: 💸 Margin-Called Trader (Liquidated)";
+    descEl.textContent = `A brutal market lesson. Over-allocating to speculative assets right before Black Swan events or losing too much wealth to trading fees depleted your reserves. Diversification and risk hedgings are non-negotiable for survival.`;
   } else {
-    titleEl.textContent = "Verdict: Liquidated Trader (Novice Tier)";
-    descEl.textContent = "A harsh market lesson. Over-leveraging on highly speculative assets right before major crashes depleted your net worth. Remember, diversification is key to survival.";
+    headerTitle.textContent = "⌛ Campaign Survived";
+    headerSub.textContent = "You completed all 10 Quarters of play.";
+    
+    if (finalBal >= 15000) {
+      titleEl.textContent = "Verdict: 🚀 Strategic Portfolio Manager (Growth Tier)";
+      descEl.textContent = `Great performance. You navigated all 10 economic seasons to end with a net capital of ■${Math.round(finalBal).toLocaleString()}. Your steady balancing buffers protected you from absolute ruin while capturing clean yields.`;
+    } else {
+      titleEl.textContent = "Verdict: ⚖️ Index Saver (Inflation-Prone Tier)";
+      descEl.textContent = `You survived all 10 rounds, ending with ■${Math.round(finalBal).toLocaleString()}. While you avoided bankruptcies, excessive transaction taxes or overly conservative allocations left significant gains unclaimed. Try focusing on direct clues!`;
+    }
   }
 
-  // History List
+  // Populate history log
   const historyList = document.getElementById('final-history-list');
   historyList.innerHTML = '';
   
   state.history.forEach((h, idx) => {
-    const ep = EPISODES[h.episodeIndex];
     const change = h.newBalance - h.prevBalance;
     const plusSign = change >= 0 ? '+' : '';
     const pct = ((change / h.prevBalance) * 100).toFixed(1);
@@ -474,42 +739,117 @@ function showFinalAudit() {
 
     const item = document.createElement('div');
     item.className = 'history-item';
+    item.style.marginBottom = "0.8rem";
+    
+    let eventName = h.blackSwan ? ` - Black Swan: ${h.blackSwan.title}` : '';
+    
     item.innerHTML = `
       <div class="history-item-left">
-        <span class="hist-ep-title">Round ${idx + 1}: ${ep.title}</span>
-        <span class="hist-ep-desc">Allocations: Stocks (■${h.allocations.stocks}) | Crypto (■${h.allocations.crypto}) | Funds (■${h.allocations.funds}) | Startups (■${h.allocations.startups})</span>
+        <span class="hist-ep-title">Quarter ${idx + 1}${eventName}</span>
+        <span class="hist-ep-desc">Ending Balance: ■${Math.round(h.newBalance).toLocaleString()} | Brokerage Tax: ■${Math.round(h.feeCharged).toLocaleString()}</span>
       </div>
-      <div class="hist-ep-net ${colorClass}">${plusSign}■${change.toLocaleString()} (${plusSign}${pct}%)</div>
+      <div class="hist-ep-net ${colorClass}">${plusSign}■${Math.round(change).toLocaleString()} (${plusSign}${pct}%)</div>
     `;
     historyList.appendChild(item);
   });
 
   showScreen(screenFinal);
+
+  // Draw chart
+  setTimeout(() => {
+    drawPortfolioChart();
+  }, 450);
 }
 
-function resetGame() {
-  state.currentBalance = STARTING_BALANCE;
-  state.currentEpisode = 0;
-  state.allocations = { stocks: 0, crypto: 0, funds: 0, startups: 0 };
-  state.history = [];
-
-  document.querySelector('#screen-intro .story-badge').textContent = "PROLOGUE: THE OPENING BELL";
-  document.querySelector('#screen-intro .story-title').textContent = "Your $10,000 Opportunity";
-  document.querySelector('#screen-intro .story-text').innerHTML = `
-    You stand in a high-rise office overlooking the financial district. The air is tense. Your analyst hands you a tablet: 
-    <strong>"We've cleared ■10,000 in liquid capital. The market is highly reactive. How are we allocating this, chief?"</strong>
-  `;
-
-  Object.values(allocInputs).forEach(input => {
-    input.value = '';
-    input.classList.remove('invalid');
-  });
+// Canvas trend-line renderer
+function drawPortfolioChart() {
+  const canvas = document.getElementById('portfolio-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
   
-  Object.values(errorElements).forEach(el => {
-    el.textContent = '';
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  const width = rect.width;
+  const height = rect.height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  const data = [STARTING_BALANCE, ...state.history.map(h => h.newBalance)];
+  const labels = ["Start", ...state.history.map((h, i) => `Q${i + 1}`)];
+  
+  const minVal = Math.min(...data) * 0.9;
+  const maxVal = Math.max(...data) * 1.1;
+  const valRange = maxVal - minVal;
+
+  const points = data.map((val, idx) => {
+    const x = 50 + ((width - 80) / (data.length - 1)) * idx;
+    const y = height - 30 - ((val - minVal) / valRange) * (height - 60);
+    return { x, y, val, label: labels[idx] };
   });
 
-  formGeneralError.textContent = '';
-  updateRemainingDisplay();
-  showScreen(screenIntro);
+  // Grid
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px 'Space Grotesk', sans-serif";
+  ctx.textAlign = "right";
+  
+  for (let i = 0; i <= 3; i++) {
+    const y = 30 + ((height - 60) / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(45, y);
+    ctx.lineTo(width - 20, y);
+    ctx.stroke();
+    
+    const gridVal = maxVal - (valRange / 3) * i;
+    ctx.fillText(`■${Math.round(gridVal).toLocaleString()}`, 40, y + 4);
+  }
+
+  // Trend line
+  ctx.strokeStyle = "#00ffd0";
+  ctx.lineWidth = 3;
+  ctx.shadowColor = "rgba(0, 255, 208, 0.4)";
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Gradient area
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, "rgba(0, 255, 208, 0.15)");
+  gradient.addColorStop(1, "rgba(6, 9, 19, 0)");
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.lineTo(points[points.length - 1].x, height - 30);
+  ctx.lineTo(points[0].x, height - 30);
+  ctx.closePath();
+  ctx.fill();
+
+  // Dots
+  points.forEach((p, idx) => {
+    ctx.fillStyle = "#8b5cf6";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    ctx.fillText(p.label, p.x, height - 10);
+  });
 }
